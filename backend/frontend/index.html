@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BodyVerse – Human Digital Twin | Smart Health for Everyone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    .organ-glow {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: pulseGlow 2.8s infinite ease-in-out;
+      cursor: pointer;
+    }
+    body.lite-mode .organ-glow {
+      animation: none !important;
+    }
+    body.lite-mode * {
+      transition: none !important;
+      box-shadow: none !important;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-sky-50 via-white to-emerald-50 text-slate-800 min-h-screen flex flex-col">
+  
+
+  <!-- Top Navigation Header -->
+  <header class="bg-gradient-to-r from-blue-900 via-blue-700 to-emerald-700 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/25">
+          <i data-lucide="activity" class="w-6 h-6 text-emerald-300"></i>
+        </div>
+        <div>
+          <h1 id="uiTitle" class="text-xl font-extrabold tracking-tight">BodyVerse – Human Digital Twin</h1>
+          <p id="uiSubtitle" class="text-xs text-blue-100">Smart Health &amp; Lifestyle Awareness for Everyone</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="langSelect" aria-label="Language" class="bg-white/15 border border-white/30 text-white text-sm font-semibold rounded-full px-3.5 py-2 focus:outline-none">
+          <option value="en" class="text-slate-900">English</option>
+          <option value="hi" class="text-slate-900">हिन्दी (Hindi)</option>
+          <option value="kn" class="text-slate-900">ಕನ್ನಡ (Kannada)</option>
+          <option value="te" class="text-slate-900">తెలుగు (Telugu)</option>
+        </select>
+
+        <button id="liteModeBtn" type="button" class="bg-white/15 hover:bg-white/25 border border-white/30 text-white text-sm font-semibold rounded-full px-3.5 py-2 flex items-center gap-1.5">
+          <i data-lucide="wifi-off" class="w-4 h-4"></i>
+          <span id="liteLabel">Lite Mode: OFF</span>
+        </button>
+
+        <span id="serverStatus" class="bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 text-xs font-bold rounded-full px-3 py-2">
+          Checking Server...
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Large Accessible Navigation Tabs -->
+  <nav class="max-w-7xl w-full mx-auto px-4 pt-4">
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+      <button data-tab="twin" class="nav-tab active bg-gradient-to-r from-blue-700 to-emerald-600 text-white font-bold py-3.5 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 text-base">
+        <i data-lucide="user-check" class="w-5 h-5"></i>
+        <span id="navTwin">Digital Twin</span>
+      </button>
+      <button data-tab="tracker" class="nav-tab bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 font-bold py-3.5 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 text-base">
+        <i data-lucide="bar-chart-3" class="w-5 h-5 text-blue-600"></i>
+        <span id="navTracker">Daily Habits</span>
+      </button>
+      <button data-tab="assistant" class="nav-tab bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 font-bold py-3.5 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 text-base">
+        <i data-lucide="bot" class="w-5 h-5 text-emerald-600"></i>
+        <span id="navAssistant">AI Saathi</span>
+      </button>
+      <button data-tab="rural" class="nav-tab bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 font-bold py-3.5 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 text-base">
+        <i data-lucide="sprout" class="w-5 h-5 text-emerald-600"></i>
+        <span id="navRural">Rural &amp; PHC</span>
+      </button>
+      <button data-tab="profile" class="nav-tab bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 font-bold py-3.5 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 text-base col-span-2 sm:col-span-1">
+        <i data-lucide="shield-check" class="w-5 h-5 text-blue-600"></i>
+        <span id="navProfile">Privacy Lock</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
+
+    <!-- 1. HUMAN DIGITAL TWIN -->
+    <section id="tab-twin" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Body Visualization Card -->
+      <div class="lg:col-span-5 bg-white rounded-3xl border border-blue-100 shadow-md p-6 flex flex-col items-center">
+        <div class="w-full flex items-center justify-between mb-3">
+          <div>
+            <h2 id="twinCardTitle" class="text-lg font-extrabold text-blue-950">Human Digital Twin</h2>
+            <p id="twinCardSub" class="text-xs text-slate-500">Tap an organ to inspect lifestyle impact</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Live Twin</span>
+        </div>
+
+        <div class="w-full bg-gradient-to-b from-sky-100/70 to-emerald-50/70 rounded-2xl border border-blue-100 py-4 flex justify-center">
+          <svg width="250" height="410" viewBox="0 0 250 410" role="img" aria-label="Human Digital Twin Body Map">
+            <defs>
+              <radialGradient id="bodyGrad" cx="50%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#bae6fd" />
+                <stop offset="100%" stop-color="#7dd3fc" />
+              </radialGradient>
+            </defs>
+            <!-- Head & Neck -->
+            <circle cx="125" cy="48" r="30" fill="url(#bodyGrad)" stroke="#0284c7" stroke-width="2.5" />
+            <rect x="112" y="76" width="26" height="18" rx="6" fill="#93c5fd" />
+            <!-- Torso & Arms -->
+            <path d="M74 98 C74 88, 176 88, 176 98 L188 205 L166 208 L159 130 L159 235 L91 235 L91 130 L84 208 L62 205 Z"
+                  fill="url(#bodyGrad)" stroke="#0284c7" stroke-width="2.5" />
+            <!-- Legs -->
+            <rect x="93" y="235" width="26" height="145" rx="12" fill="url(#bodyGrad)" stroke="#0284c7" stroke-width="2" />
+            <rect x="131" y="235" width="26" height="145" rx="12" fill="url(#bodyGrad)" stroke="#0284c7" stroke-width="2" />
+
+            <!-- Brain -->
+            <g class="organ-glow" data-organ="brain">
+              <ellipse id="twin-brain" cx="125" cy="43" rx="20" ry="14" fill="#10b981" stroke="#ffffff" stroke-width="2.5" />
+            </g>
+            <!-- Lungs -->
+            <g class="organ-glow" data-organ="lungs">
+              <ellipse id="twin-lungs-l" cx="107" cy="132" rx="13" ry="24" fill="#10b981" stroke="#ffffff" stroke-width="2.5" />
+              <ellipse id="twin-lungs-r" cx="143" cy="132" rx="13" ry="24" fill="#10b981" stroke="#ffffff" stroke-width="2.5" />
+            </g>
+            <!-- Heart -->
+            <g class="organ-glow" data-organ="heart">
+              <circle id="twin-heart" cx="130" cy="130" r="12" fill="#f43f5e" stroke="#ffffff" stroke-width="2.5" />
+            </g>
+            <!-- Digestive System -->
+            <g class="organ-glow" data-organ="digestive">
+              <rect id="twin-digestive" x="105" y="166" width="40" height="48" rx="14" fill="#10b981" stroke="#ffffff" stroke-width="2.5" />
+            </g>
+            <!-- Muscles & Bones -->
+            <g class="organ-glow" data-organ="muscles">
+              <rect id="twin-muscles" x="97" y="262" width="56" height="66" rx="12" fill="#10b981" stroke="#ffffff" stroke-width="2.5" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Large Touch Organ Selector Buttons -->
+        <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 w-full mt-4">
+          <button data-organ="brain" class="organ-btn active py-2.5 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-bold text-xs">🧠 Brain</button>
+          <button data-organ="heart" class="organ-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">❤️ Heart</button>
+          <button data-organ="lungs" class="organ-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">🫁 Lungs</button>
+          <button data-organ="digestive" class="organ-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">🥗 Gut</button>
+          <button data-organ="muscles" class="organ-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs col-span-2 sm:col-span-1">💪 Muscles</button>
+        </div>
+      </div>
+
+      <!-- Organ Telemetry & Lifestyle Breakdown -->
+      <div class="lg:col-span-7 flex flex-col gap-5">
+        <div class="bg-white rounded-3xl border border-blue-100 shadow-md p-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-blue-50 to-emerald-50 p-4 rounded-2xl border border-blue-100 mb-5">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Overall Digital Twin Score</p>
+              <p class="text-sm text-slate-600">Calculated in real time from your daily water, sleep, food &amp; movement</p>
+            </div>
+            <div id="overallScoreDisplay" class="text-4xl font-black text-emerald-700">84%</div>
+          </div>
+
+          <div class="flex items-center justify-between mb-2">
+            <h3 id="organHeading" class="text-xl font-extrabold text-blue-950">Brain &amp; Nervous System</h3>
+            <span id="organStatusPill" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">Strong (88%)</span>
+          </div>
+          <p id="organDescription" class="text-slate-700 text-base leading-relaxed mb-4">
+            7+ hours of sleep and steady water intake keep memory, focus, and mood balanced throughout the day.
+          </p>
+
+          <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 mb-4">
+            <p class="text-sm font-extrabold text-blue-900 mb-1">Daily Preventive Tip:</p>
+            <p id="organTip" class="text-sm text-slate-700">Drink 1 glass of clean water upon waking and avoid bright phone screens 30 minutes before sleep.</p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="p-3 rounded-2xl bg-blue-50 border border-blue-100">
+              <p class="text-xs text-slate-500 font-semibold">Water</p>
+              <p id="statWater" class="text-lg font-extrabold text-blue-800">6 glasses</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100">
+              <p class="text-xs text-slate-500 font-semibold">Sleep</p>
+              <p id="statSleep" class="text-lg font-extrabold text-emerald-800">7.0 hrs</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-blue-50 border border-blue-100">
+              <p class="text-xs text-slate-500 font-semibold">Activity</p>
+              <p id="statActivity" class="text-lg font-extrabold text-blue-800">30 mins</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100">
+              <p class="text-xs text-slate-500 font-semibold">Stress</p>
+              <p id="statStress" class="text-lg font-extrabold text-emerald-800 capitalize">Low</p>
+            </div>
+          </div>
+
+          <p class="mt-4 text-xs text-slate-500 bg-slate-100 p-3 rounded-xl">
+            <strong>Medical Disclaimer:</strong> BodyVerse is an educational wellness and lifestyle platform. It does not diagnose medical conditions or replace a qualified doctor.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DAILY LIFESTYLE TRACKER & WEEKLY CHART -->
+    <section id="tab-tracker" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-6 bg-white rounded-3xl border border-blue-100 shadow-md p-6">
+        <h2 class="text-xl font-extrabold text-blue-950 mb-1">Daily Lifestyle Log</h2>
+        <p class="text-sm text-slate-500 mb-5">Simple sliders designed for quick daily check-ins.</p>
+
+        <div class="space-y-5">
+          <div>
+            <div class="flex justify-between font-bold text-sm mb-1">
+              <span>💧 Clean Water Intake</span>
+              <span id="lblWater" class="text-blue-700">6 glasses</span>
+            </div>
+            <input id="rangeWater" type="range" min="1" max="12" value="6" class="w-full accent-blue-600 h-2.5 bg-blue-100 rounded-lg" />
+          </div>
+
+          <div>
+            <div class="flex justify-between font-bold text-sm mb-1">
+              <span>😴 Night Sleep</span>
+              <span id="lblSleep" class="text-emerald-700">7.0 hours</span>
+            </div>
+            <input id="rangeSleep" type="range" min="3" max="11" step="0.5" value="7" class="w-full accent-emerald-600 h-2.5 bg-emerald-100 rounded-lg" />
+          </div>
+
+          <div>
+            <div class="flex justify-between font-bold text-sm mb-1">
+              <span>🚶 Walking / Physical Work</span>
+              <span id="lblActivity" class="text-blue-700">30 mins</span>
+            </div>
+            <input id="rangeActivity" type="range" min="0" max="120" step="5" value="30" class="w-full accent-blue-600 h-2.5 bg-blue-100 rounded-lg" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-bold mb-1">🥗 Meal Quality</label>
+              <select id="selFood" class="w-full border border-slate-300 rounded-xl p-3 text-sm font-semibold">
+                <option value="balanced">Balanced (Millets/Roti, Dal, Veg)</option>
+                <option value="moderate">Moderate (Low Greens/Protein)</option>
+                <option value="processed">Low Nutrition / Skipped Meals</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-bold mb-1">🧘 Stress Level</label>
+              <select id="selStress" class="w-full border border-slate-300 rounded-xl p-3 text-sm font-semibold">
+                <option value="low">Low / Calm</option>
+                <option value="medium">Moderate</option>
+                <option value="high">High Stress</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="saveHabitsBtn" type="button" class="w-full bg-gradient-to-r from-blue-700 to-emerald-600 hover:opacity-95 text-white font-extrabold py-3.5 rounded-2xl shadow-md text-base">
+            Save Today's Health Log
+          </button>
+          <p id="habitSavedBanner" class="text-sm font-bold text-emerald-700 text-center"></p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 bg-white rounded-3xl border border-blue-100 shadow-md p-6 flex flex-col justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold text-blue-950 mb-1">7-Day Wellness Summary</h2>
+          <p class="text-sm text-slate-500 mb-4">Your weekly habit consistency across all 5 body systems.</p>
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4">
+            <svg id="weekSvg" width="100%" height="210" viewBox="0 0 420 210"></svg>
+          </div>
+        </div>
+
+        <div id="insightCards" class="mt-4 space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 3. AI HEALTH ASSISTANT (BODYVERSE SAATHI) -->
+    <section id="tab-assistant" class="tab-panel hidden">
+      <div class="bg-white rounded-3xl border border-blue-100 shadow-md p-6 max-w-4xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-blue-950">BodyVerse Saathi – AI Health &amp; Lifestyle Guide</h2>
+            <p class="text-sm text-slate-500">Speak or type in English, Hindi, Kannada, or Telugu.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-bold">Non-Diagnostic Preventive Guide</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button type="button" data-prompt="How does sleep affect my brain and heart?" class="quick-q bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 text-xs font-bold px-3.5 py-2 rounded-full">
+            🧠 How does sleep affect brain &amp; heart?
+          </button>
+          <button type="button" data-prompt="Suggest low-cost village foods for energy and strong bones." class="quick-q bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold px-3.5 py-2 rounded-full">
+            🌾 Affordable village superfoods
+          </button>
+          <button type="button" data-prompt="How can I keep my lungs and digestion healthy?" class="quick-q bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 text-xs font-bold px-3.5 py-2 rounded-full">
+            🫁 Healthy lungs &amp; digestion
+          </button>
+        </div>
+
+        <div id="chatMessages" class="h-80 overflow-y-auto bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3 mb-4">
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-sm text-slate-800 max-w-xl shadow-sm">
+            Namaste! I am <strong>BodyVerse Saathi</strong>. Ask me how food, water, sleep, or exercise affect your body. <em>(General health awareness only—not a medical diagnosis.)</em>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <input id="chatInput" type="text" placeholder="Ask a question or tap Speak..." class="flex-1 min-w-[210px] border border-slate-300 rounded-2xl px-4 py-3 text-base focus:outline-none focus:border-blue-600" />
+          <button id="micBtn" type="button" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold px-4 py-3 rounded-2xl flex items-center gap-1.5">
+            <i data-lucide="mic" class="w-5 h-5"></i> Speak
+          </button>
+          <button id="ttsBtn" type="button" class="bg-blue-100 hover:bg-blue-200 text-blue-900 font-extrabold px-4 py-3 rounded-2xl flex items-center gap-1.5">
+            <i data-lucide="volume-2" class="w-5 h-5"></i> Listen
+          </button>
+          <button id="sendBtn" type="button" class="bg-gradient-to-r from-blue-700 to-emerald-600 text-white font-extrabold px-6 py-3 rounded-2xl">
+            Send
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RURAL-FRIENDLY NUTRITION & PHC FINDER -->
+    <section id="tab-rural" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-3xl border border-emerald-100 shadow-md p-6">
+        <h2 class="text-xl font-extrabold text-blue-950 mb-1">Affordable Local &amp; Rural Superfoods (Offline Ready)</h2>
+        <p class="text-sm text-slate-500 mb-4">Everyday local foods that nourish major body organs at low cost.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <p class="font-extrabold text-emerald-950 text-base mb-1">🌾 Ragi &amp; Millets</p>
+            <p class="text-sm text-slate-700">Rich in calcium &amp; iron for strong bones, muscles, and long-lasting energy.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200">
+            <p class="font-extrabold text-blue-950 text-base mb-1">🌿 Moringa (Drumstick)</p>
+            <p class="text-sm text-slate-700">Packed with vitamins A &amp; C to support blood health, eyes, and immunity.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <p class="font-extrabold text-emerald-950 text-base mb-1">🥛 Buttermilk (Majjige)</p>
+            <p class="text-sm text-slate-700">Natural probiotics and hydration that protect stomach and gut health.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200">
+            <p class="font-extrabold text-blue-950 text-base mb-1">🥜 Dal, Peanuts &amp; Jaggery</p>
+            <p class="text-sm text-slate-700">Low-cost plant protein and iron for heart and muscle strength.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-blue-100 shadow-md p-6">
+        <h2 class="text-xl font-extrabold text-blue-950 mb-1">Government Primary Health Centre (PHC) &amp; Helplines</h2>
+        <p class="text-sm text-slate-500 mb-4">Locate nearby government clinics or call free 24/7 health helplines.</p>
+
+        <div class="flex flex-wrap gap-3 mb-4">
+          <input id="phcQuery" type="text" placeholder="Enter your village, taluk, or district..." class="flex-1 min-w-[220px] border border-slate-300 rounded-2xl px-4 py-3 text-base" />
+          <button id="phcSearchBtn" type="button" class="bg-blue-700 hover:bg-blue-800 text-white font-extrabold px-6 py-3 rounded-2xl">
+            Find Nearby PHC
+          </button>
+        </div>
+        <div id="phcOutput" class="text-sm text-slate-700 mb-4"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-red-700 uppercase">Free Emergency Ambulance</p>
+              <p class="text-base font-extrabold text-slate-900">National Ambulance Service</p>
+            </div>
+            <span class="text-3xl font-black text-red-600">108</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-emerald-700 uppercase">Free Medical Advice</p>
+              <p class="text-base font-extrabold text-slate-900">State Health Helpline</p>
+            </div>
+            <span class="text-3xl font-black text-emerald-700">104</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PRIVACY & LOCAL PROFILE -->
+    <section id="tab-profile" class="tab-panel hidden">
+      <div class="bg-white rounded-3xl border border-blue-100 shadow-md p-6 max-w-lg mx-auto">
+        <h2 class="text-xl font-extrabold text-blue-950 mb-1">Secure On-Device Health Profile</h2>
+        <p class="text-sm text-slate-500 mb-4">Your personal details stay saved locally in your browser—never sold or shared.</p>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-bold mb-1">Full Name</label>
+            <input id="userName" type="text" placeholder="e.g., Kiran / Lakshmi" class="w-full border border-slate-300 rounded-xl p-3" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold mb-1">Age Group</label>
+            <select id="userAge" class="w-full border border-slate-300 rounded-xl p-3">
+              <option value="youth">Youth (13–25)</option>
+              <option value="adult" selected>Adult (26–55)</option>
+              <option value="senior">Senior (55+)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-bold mb-1">4-Digit Privacy PIN (Optional)</label>
+            <input id="userPin" type="password" maxlength="4" placeholder="****" class="w-full border border-slate-300 rounded-xl p-3" />
+          </div>
+          <button id="saveUserBtn" type="button" class="w-full bg-gradient-to-r from-blue-700 to-emerald-600 text-white font-extrabold py-3.5 rounded-2xl">
+            Save Private Profile
+          </button>
+          <p id="userSavedMsg" class="text-sm font-bold text-emerald-700 text-center"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+      
+    const API_BASE = window.location.origin.startsWith('http') && !window.location.origin.includes(':5500')
+      ? window.location.origin
+      : 'http://localhost:5000';
+    const STORE_KEY = 'bodyverse_full_v2';
+
+    const TRANSLATIONS = {
+      en: {
+        title: 'BodyVerse – Human Digital Twin',
+        subtitle: 'Smart Health & Lifestyle Awareness for Everyone',
+        navTwin: 'Digital Twin',
+        navTracker: 'Daily Habits',
+        navAssistant: 'AI Saathi',
+        navRural: 'Rural & PHC',
+        navProfile: 'Privacy Lock',
+        twinTitle: 'Human Digital Twin',
+        twinSub: 'Tap an organ to inspect lifestyle impact',
+        disclaimer: 'Medical Disclaimer: BodyVerse is an educational wellness and lifestyle platform. It does not diagnose medical conditions or replace a qualified doctor.',
+        chatWelcome: 'Namaste! I am BodyVerse Saathi. Ask me how food, water, sleep, or exercise affect your body. (General health awareness only—not a medical diagnosis.)',
+        organs: {
+          brain: { name: 'Brain & Nervous System', desc: 'Sleep and clean water directly support focus, memory, and calm mood.', tip: 'Maintain a regular bedtime and drink water soon after waking up.' },
+          heart: { name: 'Heart & Blood Circulation', desc: 'Daily movement and balanced home meals strengthen heart stamina and healthy blood flow.', tip: 'Walk briskly for 30 minutes daily and reduce deep-fried or excess salty foods.' },
+          lungs: { name: 'Lungs & Respiratory System', desc: 'Regular walking and fresh air expand lung capacity and carry oxygen efficiently.', tip: 'Practice 5 minutes of slow deep breathing every morning away from smoke.' },
+          digestive: { name: 'Digestive & Gut System', desc: 'Clean water and high-fiber grains, dal, and vegetables keep digestion smooth.', tip: 'Include ragi/whole grains, lentils, seasonal greens, and buttermilk in daily meals.' },
+          muscles: { name: 'Muscles, Joints & Bones', desc: 'Daily physical activity paired with protein and calcium prevents fatigue and stiffness.', tip: 'Eat ragi, pulses, groundnuts, or curd and stretch your back and legs daily.' }
+        },
+        offlineReply: (h) => `Based on your log (${h.water} glasses water, ${h.sleep}h sleep, ${h.activity}m activity): aim for 7–8 hours of sleep, 6–8 glasses of clean water, 30 minutes of walking, and local foods like ragi, dal, greens, and buttermilk. (General wellness guidance only, not a medical diagnosis.)`
+      },
+      hi: {
+        title: 'बॉडीवर्स – मानव डिजिटल ट्विन',
+        subtitle: 'सभी के लिए सरल स्वास्थ्य और जीवनशैली जागरूकता',
+        navTwin: 'डिजिटल ट्विन',
+        navTracker: 'दैनिक आदतें',
+        navAssistant: 'AI साथी',
+        navRural: 'ग्रामीण और PHC',
+        navProfile: 'गोपनीयता लॉक',
+        twinTitle: 'मानव डिजिटल ट्विन',
+        twinSub: 'अंग पर टैप करें और जीवनशैली का प्रभाव देखें',
+        disclaimer: 'चिकित्सा अस्वीकरण: बॉडीवर्स केवल स्वास्थ्य जागरूकता के लिए है। यह किसी बीमारी का निदान नहीं करता।',
+        chatWelcome: 'नमस्ते! मैं बॉडीवर्स साथी हूँ। भोजन, पानी, नींद या व्यायाम के शरीर पर प्रभाव के बारे में पूछें। (यह सामान्य स्वास्थ्य जानकारी है, रोग निदान नहीं।)',
+        organs: {
+          brain: { name: 'मस्तिष्क और तंत्रिका तंत्र', desc: 'पर्याप्त नींद और साफ पानी याददाश्त, ध्यान और शांत मन बनाए रखते हैं।', tip: 'रोज़ समय पर सोएं और सुबह उठते ही 1 गिलास पानी पिएं।' },
+          heart: { name: 'हृदय और रक्त संचार', desc: 'रोज़ाना पैदल चलना और संतुलित घर का भोजन हृदय को मजबूत रखता है।', tip: 'प्रतिदिन 30 मिनट तेज़ चलें और ज़्यादा तला-भुना व नमक कम करें।' },
+          lungs: { name: 'फेफड़े और श्वसन तंत्र', desc: 'नियमित व्यायाम और ताज़ी हवा फेफड़ों की क्षमता बढ़ाते हैं।', tip: 'हर सुबह धुएं से दूर 5 मिनट गहरी सांस लेने का अभ्यास करें।' },
+          digestive: { name: 'पाचन तंत्र', desc: 'साफ पानी, दाल, सब्ज़ियां और मोटे अनाज पाचन को दुरुस्त रखते हैं।', tip: 'भोजन में रागी, दाल, हरी सब्ज़ियां और छाछ शामिल करें।' },
+          muscles: { name: 'मांसपेशियां और हड्डियां', desc: 'शारीरिक गतिविधि, प्रोटीन और कैल्शियम थकान और जोड़ों के दर्द से बचाते हैं।', tip: 'रागी, दाल, मूंगफली या दही खाएं और रोज़ स्ट्रेचिंग करें।' }
+        },
+        offlineReply: (h) => `आपके लॉग (${h.water} गिलास पानी, ${h.sleep} घंटे नींद, ${h.activity} मिनट गतिविधि) के अनुसार: रोज़ 7-8 घंटे सोएं, 6-8 गिलास पानी पिएं और रागी, दाल व हरी सब्ज़ियां खाएं। (यह सामान्य स्वास्थ्य जानकारी है, रोग निदान नहीं।)`
+      },
+      kn: {
+        title: 'ಬಾಡಿವರ್ಸ್ – ಮಾನವ ಡಿಜಿಟಲ್ ಟ್ವಿನ್',
+        subtitle: 'ಎಲ್ಲರಿಗೂ ಸರಳ ಆರೋಗ್ಯ ಮತ್ತು ಜೀವನಶೈಲಿ ಜಾಗೃತಿ',
+        navTwin: 'ಡಿಜಿಟಲ್ ಟ್ವಿನ್',
+        navTracker: 'ದೈನಂದಿನ ಅಭ್ಯಾಸ',
+        navAssistant: 'AI ಸಾಥಿ',
+        navRural: 'ಗ್ರಾಮೀಣ & PHC',
+        navProfile: 'ಗೌಪ್ಯತೆ ಲಾಕ್',
+        twinTitle: 'ಮಾನವ ಡಿಜಿಟಲ್ ಟ್ವಿನ್',
+        twinSub: 'ಅಂಗವನ್ನು ಒತ್ತಿ ಮತ್ತು ಜೀವನಶೈಲಿಯ ಪರಿಣಾಮ ನೋಡಿ',
+        disclaimer: 'ವೈದ್ಯಕೀಯ ಸೂಚನೆ: ಬಾಡಿವರ್ಸ್ ಸಾಮಾನ್ಯ ಆರೋಗ್ಯ ಜಾಗೃತಿಗಾಗಿ ಮಾತ್ರ. ಇದು ರೋಗನಿರ್ಣಯ ಮಾಡುವುದಿಲ್ಲ.',
+        chatWelcome: 'ನಮಸ್ಕಾರ! ನಾನು ಬಾಡಿವರ್ಸ್ ಸಾಥಿ. ಆಹಾರ, ನೀರು, ನಿದ್ರೆ ಅಥವಾ ವ್ಯಾಯಾಮ ದೇಹದ ಮೇಲೆ ಹೇಗೆ ಪರಿಣಾಮ ಬೀರುತ್ತವೆ ಎಂದು ಕೇಳಿ.',
+        organs: {
+          brain: { name: 'ಮೆದುಳು ಮತ್ತು ನರಮಂಡಲ', desc: 'ಉತ್ತಮ ನಿದ್ರೆ ಮತ್ತು ಶುದ್ಧ ನೀರು ಏಕಾಗ್ರತೆ ಮತ್ತು ನೆನಪಿನ ಶಕ್ತಿಯನ್ನು ಹೆಚ್ಚಿಸುತ್ತವೆ.', tip: 'ಪ್ರತಿದಿನ ಸರಿಯಾದ ಸಮಯಕ್ಕೆ ನಿದ್ರಿಸಿ ಮತ್ತು ಬೆಳಿಗ್ಗೆ ಎದ್ದ ತಕ್ಷಣ ನೀರು ಕುಡಿಯಿರಿ.' },
+          heart: { name: 'ಹೃದಯ ಮತ್ತು ರಕ್ತ ಪರಿಚಲನೆ', desc: 'ದೈನಂದಿನ ನಡಿಗೆ ಮತ್ತು ಸಮತೋಲಿತ ಆಹಾರ ಹೃದಯವನ್ನು ಬಲಪಡಿಸುತ್ತವೆ.', tip: 'ಪ್ರತಿದಿನ 30 ನಿಮಿಷ ನಡೆಯಿರಿ ಮತ್ತು ಎಣ್ಣೆಯಲ್ಲಿ ಕರಿದ ಆಹಾರ ಕಡಿಮೆ ಮಾಡಿ.' },
+          lungs: { name: 'ಶ್ವಾಸಕೋಶ ಮತ್ತು ಉಸಿರಾಟ', desc: 'ನಿಯಮಿತ ವ್ಯಾಯಾಮ ಮತ್ತು ಶುದ್ಧ ಗಾಳಿ ಶ್ವಾಸಕೋಶದ ಸಾಮರ್ಥ್ಯವನ್ನು ಹೆಚ್ಚಿಸುತ್ತವೆ.', tip: 'ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 5 ನಿಮಿಷ ಆಳವಾಗಿ ಉಸಿರಾಡುವ ಅಭ್ಯಾಸ ಮಾಡಿ.' },
+          digestive: { name: 'ಜೀರ್ಣಾಂಗ ವ್ಯವಸ್ಥೆ', desc: 'ಶುದ್ಧ ನೀರು, ಬೇಳೆ, ಸೊಪ್ಪು ಮತ್ತು ರಾಗಿ ಜೀರ್ಣಕ್ರಿಯೆಯನ್ನು ಸುಗಮಗೊಳಿಸುತ್ತವೆ.', tip: 'ಆಹಾರದಲ್ಲಿ ರಾಗಿ, ಬೇಳೆ, ತರಕಾರಿ ಮತ್ತು ಮಜ್ಜಿಗೆ ಸೇರಿಸಿ.' },
+          muscles: { name: 'ಸ್ನಾಯುಗಳು ಮತ್ತು ಮೂಳೆಗಳು', desc: 'ವ್ಯಾಯಾಮ, ಪ್ರೋಟೀನ್ ಮತ್ತು ಕ್ಯಾಲ್ಸಿಯಂ ದೇಹದ ದೌರ್ಬಲ್ಯವನ್ನು ತಡೆಯುತ್ತವೆ.', tip: 'ರಾಗಿ, ಕಡಲೆಕಾಯಿ, ಬೇಳೆ ಅಥವಾ ಮೊಸರು ಸೇವಿಸಿ.' }
+        },
+        offlineReply: (h) => `ನಿಮ್ಮ ದಾಖಲೆ (${h.water} ಲೋಟ ನೀರು, ${h.sleep} ಗಂಟೆ ನಿದ್ರೆ, ${h.activity} ನಿಮಿಷ ವ್ಯಾಯಾಮ) ಪ್ರಕಾರ: ಪ್ರತಿದಿನ 7-8 ಗಂಟೆ ನಿದ್ರೆ, 6-8 ಲೋಟ ನೀರು ಮತ್ತು ರಾಗಿ, ಬೇಳೆ, ಸೊಪ್ಪು ಸೇವಿಸಿ. (ಇದು ಸಾಮಾನ್ಯ ಆರೋಗ್ಯ ಮಾಹಿತಿ ಮಾತ್ರ.)`
+      },
+      te: {
+        title: 'బాడీవర్స్ – హ్యూమన్ డిజిటల్ ట్విన్',
+        subtitle: 'అందరికీ సులభమైన ఆరోగ్య మరియు జీవనశైలి అవగాహన',
+        navTwin: 'డిజిటల్ ట్విన్',
+        navTracker: 'రోజువారీ అలవాట్లు',
+        navAssistant: 'AI సాథి',
+        navRural: 'గ్రామీణ & PHC',
+        navProfile: 'ప్రైవసీ లాక్',
+        twinTitle: 'హ్యూమన్ డిజిటల్ ట్విన్',
+        twinSub: 'జీవనశైలి ప్రభావాన్ని చూడటానికి అవయవాన్ని నొక్కండి',
+        disclaimer: 'వైద్య గమనిక: బాడీవర్స్ సాధారణ ఆరోగ్య అవగాహన కోసం మాత్రమే. ఇది వ్యాధులను నిర్ధారించదు మరియు డాక్టర్ సలహాకు ప్రత్యామ్నాయం కాదు.',
+        chatWelcome: 'నమస్కారం! నేను బాడీవర్స్ సాథి. ఆహారం, నీరు, నిద్ర లేదా వ్యాయామం మీ శరీరంపై ఎలా ప్రభావం చూపుతాయో అడగండి. (ఇది సాధారణ ఆరోగ్య అవగాహన మాత్రమే, వైద్య నిర్ధారణ కాదు.)',
+        organs: {
+          brain: { name: 'మెదడు & నాడీ వ్యవస్థ', desc: 'మంచి నిద్ర మరియు శుభ్రమైన నీరు జ్ఞాపకశక్తి, ఏకాగ్రత మరియు ప్రశాంతతను కాపాడుతాయి.', tip: 'ప్రతిరోజూ సమయానికి నిద్రపోండి మరియు ఉదయం నిద్రలేవగానే 1 గ్లాసు నీరు త్రాగండి.' },
+          heart: { name: 'గుండె & రక్త ప్రసరణ', desc: 'రోజువారీ నడక మరియు సమతుల్య ఇంటి భోజనం గుండె బలాన్ని, రక్త ప్రసరణను మెరుగుపరుస్తాయి.', tip: 'ప్రతిరోజూ 30 నిమిషాలు వేగంగా నడవండి, వేపుళ్లు మరియు ఎక్కువ ఉప్పు తగ్గించండి.' },
+          lungs: { name: 'ఊపిరితిత్తులు & శ్వాస వ్యవస్థ', desc: 'క్రమం తప్పకుండా నడవడం మరియు స్వచ్ఛమైన గాలి ఊపిరితిత్తుల సామర్థ్యాన్ని పెంచుతాయి.', tip: 'ప్రతిరోజూ ఉదయం 5 నిమిషాలు లోతుగా శ్వాస తీసుకునే వ్యాయామం చేయండి.' },
+          digestive: { name: 'జీర్ణ వ్యవస్థ', desc: 'శుభ్రమైన నీరు, పప్పులు, ఆకుకూరలు మరియు రాగులు జీర్ణక్రియను సాఫీగా ఉంచుతాయి.', tip: 'భోజనంలో రాగి, పప్పులు, సీజనల్ కూరగాయలు మరియు మజ్జిగ చేర్చుకోండి.' },
+          muscles: { name: 'కండరాలు, కీళ్లు & ఎముకలు', desc: 'రోజువారీ శారీరక శ్రమ, ప్రోటీన్ మరియు కాల్షియం నీరసం, కీళ్ల నొప్పులను నివారిస్తాయి.', tip: 'రాగి, పప్పులు, వేరుశనగలు లేదా పెరుగు తినండి మరియు రోజూ స్ట్రెచింగ్ చేయండి.' }
+        },
+        offlineReply: (h) => `మీ నేటి లాగ్ (${h.water} గ్లాసుల నీరు, ${h.sleep} గంటల నిద్ర, ${h.activity} నిమిషాల వ్యాయామం) ప్రకారం: ప్రతిరోజూ 7–8 గంటల నిద్ర, 6–8 గ్లాసుల శుభ్రమైన నీరు, 30 నిమిషాల నడక మరియు రాగి, పప్పులు, ఆకుకూరలు, మజ్జిగ తీసుకోండి. (ఇది సాధారణ ఆరోగ్య సమాచారం మాత్రమే, వైద్య నిర్ధారణ కాదు. వైద్య సలహా కోసం డాక్టర్ లేదా PHCని సంప్రదించండి.)`
+      }
+    };
+
+    const appState = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || {
+      lang: 'te',
+      liteMode: false,
+      organ: 'brain',
+      habits: { water: 6, sleep: 7, activity: 30, food: 'balanced', stress: 'low' },
+      weekly: [70, 74, 72, 78, 82, 80, 84],
+      user: { name: '', age: 'adult', pin: '' }
+    };
+
+    let lastReply = (TRANSLATIONS[appState.lang] || TRANSLATIONS.en).chatWelcome;
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(appState));
+    }
+
+    function calculateTwin() {
+      const h = appState.habits;
+      const wScore = Math.min(100, Math.round((h.water / 8) * 100));
+      const sScore = h.sleep >= 7 && h.sleep <= 9 ? 96 : h.sleep >= 6 ? 76 : 52;
+      const aScore = Math.min(100, Math.round((h.activity / 35) * 100));
+      const fScore = h.food === 'balanced' ? 95 : h.food === 'moderate' ? 72 : 48;
+      const stScore = h.stress === 'low' ? 95 : h.stress === 'medium' ? 72 : 50;
+
+      const scores = {
+        brain: Math.round(sScore * 0.45 + wScore * 0.25 + stScore * 0.30),
+        heart: Math.round(aScore * 0.40 + fScore * 0.30 + stScore * 0.30),
+        lungs: Math.round(aScore * 0.60 + wScore * 0.40),
+        digestive: Math.round(fScore * 0.55 + wScore * 0.45),
+        muscles: Math.round(aScore * 0.50 + fScore * 0.30 + sScore * 0.20)
+      };
+      const overall = Math.round((scores.brain + scores.heart + scores.lungs + scores.digestive + scores.muscles) / 5);
+      return { overall, scores };
+    }
+
+    function colorFor(val) {
+      return val >= 78 ? '#10b981' : val >= 60 ? '#f59e0b' : '#ef4444';
+    }
+
+    function updateTwinUI() {
+      const { overall, scores } = calculateTwin();
+      const t = TRANSLATIONS[appState.lang] || TRANSLATIONS.en;
+      document.getElementById('overallScoreDisplay').textContent = `${overall}%`;
+
+      document.getElementById('twin-brain').setAttribute('fill', colorFor(scores.brain));
+      document.getElementById('twin-lungs-l').setAttribute('fill', colorFor(scores.lungs));
+      document.getElementById('twin-lungs-r').setAttribute('fill', colorFor(scores.lungs));
+      document.getElementById('twin-heart').setAttribute('fill', colorFor(scores.heart));
+      document.getElementById('twin-digestive').setAttribute('fill', colorFor(scores.digestive));
+      document.getElementById('twin-muscles').setAttribute('fill', colorFor(scores.muscles));
+
+      document.getElementById('statWater').textContent = `${appState.habits.water}`;
+      document.getElementById('statSleep').textContent = `${appState.habits.sleep}h`;
+      document.getElementById('statActivity').textContent = `${appState.habits.activity}m`;
+      document.getElementById('statStress').textContent = appState.habits.stress;
+
+      const cur = appState.organ;
+      const sc = scores[cur];
+      const organData = t.organs[cur];
+      const pill = document.getElementById('organStatusPill');
+      pill.textContent = `${sc}%`;
+      pill.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold ' +
+        (sc >= 78 ? 'bg-emerald-100 text-emerald-800' : sc >= 60 ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800');
+
+      document.getElementById('organHeading').textContent = organData.name;
+      document.getElementById('organDescription').textContent = organData.desc;
+      document.getElementById('organTip').textContent = organData.tip;
+
+      document.querySelectorAll('.organ-btn').forEach((b) => {
+        const active = b.dataset.organ === cur;
+        b.className = active
+          ? 'organ-btn active py-2.5 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-bold text-xs'
+          : 'organ-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs';
+      });
+    }
+
+    function updateChartUI() {
+      const svg = document.getElementById('weekSvg');
+      const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'];
+      svg.innerHTML = appState.weekly.map((val, idx) => {
+        const x = 22 + idx * 56;
+        const h = Math.round((val / 100) * 140);
+        const y = 175 - h;
+        const color = idx === 6 ? '#059669' : '#2563eb';
+        return `
+          <rect x="${x}" y="${y}" width="34" height="${h}" rx="8" fill="${color}" />
+          <text x="${x + 17}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">${val}%</text>
+          <text x="${x + 17}" y="196" text-anchor="middle" font-size="11" fill="#64748b">${labels[idx]}</text>
+        `;
+      }).join('');
+    }
+
+    function syncFormAndLang() {
+      const t = TRANSLATIONS[appState.lang] || TRANSLATIONS.en;
+      document.documentElement.lang = appState.lang;
+      document.getElementById('uiTitle').textContent = t.title;
+      document.getElementById('uiSubtitle').textContent = t.subtitle;
+      document.getElementById('navTwin').textContent = t.navTwin;
+      document.getElementById('navTracker').textContent = t.navTracker;
+      document.getElementById('navAssistant').textContent = t.navAssistant;
+      document.getElementById('navRural').textContent = t.navRural;
+      document.getElementById('navProfile').textContent = t.navProfile;
+      document.getElementById('twinCardTitle').textContent = t.twinTitle;
+      document.getElementById('twinCardSub').textContent = t.twinSub;
+      document.getElementById('langSelect').value = appState.lang;
+
+      const firstBotMsg = document.querySelector('#chatMessages div');
+      if (firstBotMsg) firstBotMsg.textContent = t.chatWelcome;
+
+      document.body.classList.toggle('lite-mode', appState.liteMode);
+      document.getElementById('liteLabel').textContent = `Lite Mode: ${appState.liteMode ? 'ON' : 'OFF'}`;
+
+      document.getElementById('rangeWater').value = appState.habits.water;
+      document.getElementById('rangeSleep').value = appState.habits.sleep;
+      document.getElementById('rangeActivity').value = appState.habits.activity;
+      document.getElementById('selFood').value = appState.habits.food;
+      document.getElementById('selStress').value = appState.habits.stress;
+
+      document.getElementById('lblWater').textContent = `${appState.habits.water}`;
+      document.getElementById('lblSleep').textContent = `${appState.habits.sleep} hrs`;
+      document.getElementById('lblActivity').textContent = `${appState.habits.activity} mins`;
+
+      document.getElementById('userName').value = appState.user.name || '';
+      document.getElementById('userAge').value = appState.user.age || 'adult';
+    }
+
+    document.querySelectorAll('.nav-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach((t) => {
+          t.className = 'nav-tab bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 font-bold py-3.5 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 text-base';
+        });
+        tab.className = 'nav-tab active bg-gradient-to-r from-blue-700 to-emerald-600 text-white font-bold py-3.5 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 text-base';
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById(`tab-${tab.dataset.tab}`).classList.remove('hidden');
+      });
+    });
+
+    document.querySelectorAll('[data-organ]').forEach((el) => {
+      el.addEventListener('click', () => {
+        appState.organ = el.dataset.organ;
+        saveState();
+        updateTwinUI();
+      });
+    });
+
+    ['rangeWater', 'rangeSleep', 'rangeActivity', 'selFood', 'selStress'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', () => {
+        appState.habits.water = Number(document.getElementById('rangeWater').value);
+        appState.habits.sleep = Number(document.getElementById('rangeSleep').value);
+        appState.habits.activity = Number(document.getElementById('rangeActivity').value);
+        appState.habits.food = document.getElementById('selFood').value;
+        appState.habits.stress = document.getElementById('selStress').value;
+        syncFormAndLang();
+        updateTwinUI();
+        updateChartUI();
+      });
+    });
+
+    document.getElementById('saveHabitsBtn').addEventListener('click', () => {
+      const { overall } = calculateTwin();
+      appState.weekly[6] = overall;
+      saveState();
+      updateChartUI();
+      document.getElementById('habitSavedBanner').textContent = 'Saved!';
+    });
+
+    document.getElementById('langSelect').addEventListener('change', (e) => {
+      appState.lang = e.target.value;
+      saveState();
+      syncFormAndLang();
+      updateTwinUI();
+    });
+
+    document.getElementById('liteModeBtn').addEventListener('click', () => {
+      appState.liteMode = !appState.liteMode;
+      saveState();
+      syncFormAndLang();
+    });
+
+    function addChatBubble(text, role) {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = role === 'user'
+        ? 'bg-blue-700 text-white rounded-2xl p-3.5 text-sm max-w-lg ml-auto shadow-sm whitespace-pre-line'
+        : 'bg-white border border-slate-200 text-slate-800 rounded-2xl p-3.5 text-sm max-w-xl shadow-sm whitespace-pre-line';
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function askSaathi(text) {
+      const q = text.trim();
+      if (!q) return;
+      addChatBubble(q, 'user');
+      document.getElementById('chatInput').value = '';
+      const t = TRANSLATIONS[appState.lang] || TRANSLATIONS.en;
+
+      if (appState.liteMode) {
+        lastReply = t.offlineReply(appState.habits);
+        addChatBubble(lastReply, 'bot');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: q,
+            language: appState.lang,
+            habits: appState.habits
+          })
+        });
+        const data = await res.json();
+        lastReply = data.reply || t.offlineReply(appState.habits);
+        addChatBubble(lastReply, 'bot');
+      } catch (e) {
+        lastReply = t.offlineReply(appState.habits);
+        addChatBubble(lastReply, 'bot');
+      }
+    }
+
+    document.getElementById('sendBtn').addEventListener('click', () => askSaathi(document.getElementById('chatInput').value));
+    document.querySelectorAll('.quick-q').forEach((btn) => btn.addEventListener('click', () => askSaathi(btn.dataset.prompt)));
+
+    document.getElementById('micBtn').addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert('Speech recognition is supported in Chrome or Edge.');
+        return;
+      }
+      const recognition = new SR();
+      const map = { en: 'en-IN', hi: 'hi-IN', kn: 'kn-IN', te: 'te-IN' };
+      recognition.lang = map[appState.lang] || 'en-IN';
+      recognition.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        document.getElementById('chatInput').value = spoken;
+        askSaathi(spoken);
+      };
+      recognition.start();
+    });
+
+    document.getElementById('ttsBtn').addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(lastReply);
+      const map = { en: 'en-IN', hi: 'hi-IN', kn: 'kn-IN', te: 'te-IN' };
+      u.lang = map[appState.lang] || 'en-IN';
+      window.speechSynthesis.speak(u);
+    });
+
+    document.getElementById('phcSearchBtn').addEventListener('click', () => {
+      const area = document.getElementById('phcQuery').value.trim() || 'your district';
+      document.getElementById('phcOutput').innerHTML =
+        `Visit your nearest Government Primary Health Centre (PHC) in <strong>${area}</strong>. ` +
+        `<a class="text-blue-700 underline font-bold" target="_blank" rel="noopener" href="https://www.google.com/maps/search/Primary+Health+Centre+near+${encodeURIComponent(area)}">Open PHC Map</a>`;
+    });
+
+    document.getElementById('saveUserBtn').addEventListener('click', () => {
+      appState.user.name = document.getElementById('userName').value.trim();
+      appState.user.age = document.getElementById('userAge').value;
+      appState.user.pin = document.getElementById('userPin').value.trim();
+      saveState();
+      document.getElementById('userSavedMsg').textContent = 'Saved!';
+    });
+
+    async function checkServer() {
+      const el = document.getElementById('serverStatus');
+      try {
+        const res = await fetch(`${API_BASE}/api/health`);
+        if (res.ok) {
+          el.textContent = 'Backend: Online';
+          return;
+        }
+      } catch (_) {}
+      el.textContent = 'Offline Mode Ready';
+    }
+
+    lucide.createIcons();
+    syncFormAndLang();
+    updateTwinUI();
+    updateChartUI();
+    checkServer();
+  
+  </script>
+</body>
+</html>
